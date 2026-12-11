@@ -1,18 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang='en'>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K-Trans planer</title>
-<meta name="description" content="Mobile-first multilingual prototype for foreign visitors to Korea. Scan a station or bus stop sign to find your current stop, plan bus, subway and train routes with estimated fares, speak Korean phrases, read about sights with map links, and find the free 1330 tourist hotline. Sample data only.">
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<title>K-Trans Planner</title>
+<meta name='description' content='Multilingual app for foreign visitors to Korea. Find your nearest bus stop from the national stop database, open public transport directions in maps, speak Korean phrases and find the free 1330 hotline.'>
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--ink:#1d2433;--muted:#667085;--accent:#2563eb;--ok:#15803d;--warn:#b45309;--line:#e4e7ec}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#1a2130;--ink:#eef2f8;--muted:#98a2b3;--accent:#60a5fa;--line:#2a3345}}
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1d2433;--muted:#667085;--accent:#1d4ed8;--on-accent:#fff;--ok:#15803d;--warn:#b45309;--line:#e4e7ec}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#1a2130;--ink:#eef2f8;--muted:#98a2b3;--accent:#93c5fd;--on-accent:#0f1420;--line:#2a3345}}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
-header{position:sticky;top:0;z-index:5;background:var(--accent);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+header{position:sticky;top:0;z-index:5;background:var(--accent);color:var(--on-accent);padding:calc(env(safe-area-inset-top) + 12px) 16px 12px}
 header h1{margin:0;font-size:18px}
-header p{margin:2px 0 0;font-size:12px;opacity:.9}
 main{max-width:640px;margin:0 auto;padding:12px 12px 80px}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 h2{font-size:15px;margin:0 0 10px}
@@ -20,19 +19,12 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
 select,input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
 .row{display:flex;gap:8px;align-items:flex-end}
 .row>*{flex:1}
-button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:600;min-height:44px}
+button{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:600;min-height:44px}
 button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 button:disabled{opacity:.5}
-.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
-.tabs button{flex:1;min-width:0;padding:8px;font-size:13px}
-.tabs button.off{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
-.opt{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
-.opt.best{border-color:var(--ok)}
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .badge{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
 .badge.g{color:var(--ok);border-color:var(--ok)}
-.step{display:flex;gap:10px;padding:6px 0;border-left:3px solid var(--line);margin-left:6px;padding-left:12px}
-.step b{display:inline-block;min-width:58px;font-size:12px;color:var(--accent)}
 .muted{color:var(--muted);font-size:13px}
 .kr{font-size:20px;font-weight:700;margin:4px 0}
 .card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
@@ -40,280 +32,386 @@ button:disabled{opacity:.5}
 .scanwrap{margin-top:10px}
 #scanResult{margin-top:8px;font-size:14px}
 #scanResult .ok{color:var(--ok);font-weight:600}
+#voiceStatus{margin:8px 0 0;font-size:13px}
 .hidden{display:none}
+progress{width:100%;margin-top:10px;accent-color:var(--accent)}
+pre.log{white-space:pre-wrap;font-size:12px;background:var(--bg);padding:8px;border-radius:8px;max-height:260px;overflow:auto;margin:8px 0 0}
+html{color-scheme:light dark;scroll-padding-top:90px}
+.topbar{max-width:616px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.topbar select{width:auto;max-width:45%;min-height:44px}
+main section>h2{font-size:18px}
+.origin-actions,.map-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.origin-actions button{flex:1 1 105px}
+#gpsMsg{min-height:2.9em;margin:8px 0}
+#planBtn{width:100%;margin-top:12px}
+#routeSummary{overflow-wrap:anywhere}
+.phrase-card{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.map-actions a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--accent);border-radius:10px;color:var(--accent)}
+summary{display:list-item;cursor:pointer;min-height:44px;align-content:center}
+.diagnostics{color:var(--muted)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.topbar :focus-visible{outline-color:var(--on-accent)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 </head>
 <body>
 <header>
-  <h1>K-Trans planer</h1>
-  <p>Bus · Subway · Train routes with fares, Korean voice and sights. Prototype with sample data.</p>
+  <div class='topbar'>
+    <h1>K-Trans Planner</h1>
+    <label class='sr-only' for='lang' data-i18n='s1'></label>
+    <select id='lang'>
+    <option value='en'>English</option>
+    <option value='ja'>日本語</option>
+    <option value='zh'>中文</option>
+    <option value='vi'>Tiếng Việt</option>
+    <option value='es'>Español</option>
+  </select>
+  </div>
 </header>
 <main>
 
-<section>
-  <h2>1. Language</h2>
-  <label for="lang">Your language (UI labels, phrase cards, spoken Korean hint)</label>
-  <select id="lang">
-    <option value="en">English</option>
-    <option value="ja">日本語</option>
-    <option value="zh">中文</option>
-    <option value="vi">Tiếng Việt</option>
-    <option value="es">Español</option>
-  </select>
-</section>
-
-<section>
-  <h2>2. Where am I?</h2>
-  <div class="row">
-    <div>
-      <label for="origin">Current stop (choose or use GPS)</label>
-      <select id="origin"></select>
+<section aria-labelledby='planTitle'>
+  <h2 id='planTitle' data-i18n='s4'></h2>
+  <form id='tripForm'>
+    <label for='origin' data-i18n='origin_label'></label>
+    <select id='origin'></select>
+    <div class='origin-actions'>
+      <button type='button' class='ghost' id='gpsBtn' data-i18n='gps_btn'></button>
+      <button type='button' class='ghost' id='scanToggle' aria-controls='scanPanel' aria-expanded='false' data-i18n='scan_title'></button>
     </div>
-    <button class="ghost" id="gpsBtn" style="flex:0 0 auto">Use GPS</button>
-  </div>
-  <p class="muted" id="gpsMsg">GPS works only when the page is opened on your phone with location allowed. Otherwise pick your stop above.</p>
-  <div class="card" id="nearest"></div>
-  <div class="scanwrap">
-    <button class="ghost" id="scanBtn" style="width:100%">📷 Scan a station or stop sign</button>
-    <input type="file" id="scanFile" accept="image/*" capture="environment" class="hidden">
-    <div id="scanResult" class="muted"></div>
-    <div class="row" style="margin-top:8px">
-      <input id="scanText" placeholder="Or type the name on the sign, e.g. 강남역 or Gangnam">
-      <button class="ghost" id="scanMatch" style="flex:0 0 auto">Match</button>
+    <p class='muted' id='gpsMsg' role='status'></p>
+    <div id='scanPanel' class='hidden'>
+      <div class='scanwrap'>
+    <button class='ghost' type='button' id='scanBtn' style='width:100%' data-i18n='scan_btn'></button>
+    <input type='file' id='scanFile' accept='image/*' capture='environment' class='hidden'>
+    <div id='scanResult' class='muted' aria-live='polite'></div>
+    <label id='scanLabel' for='scanText' data-i18n='scan_title'></label>
+    <div class='row'>
+      <input id='scanText' aria-labelledby='scanLabel' data-i18n-ph='scan_ph'>
+      <button class='ghost' type='button' id='scanMatch' style='flex:0 0 auto' data-i18n='scan_match'></button>
     </div>
-    <p class="muted">Photo text is read on your device. Korean and English signs are supported. Reading can take 10 to 30 seconds.</p>
+    <p class='muted' data-i18n='scan_note'></p>
   </div>
-</section>
-
-<section>
-  <h2>3. Where to?</h2>
-  <div class="row">
-    <div>
-      <label for="dest">Destination (type or choose a sight)</label>
-      <input id="dest" list="destList" placeholder="e.g. Gyeongbokgung, Myeongdong, Gangnam">
-      <datalist id="destList"></datalist>
     </div>
-  </div>
-  <div class="row" style="margin-top:10px">
-    <button id="planBtn">Plan my route</button>
-    <button class="ghost" id="speakBtn">Speak Korean</button>
-  </div>
+    <label for='dest' data-i18n='dest_label'></label>
+    <input id='dest' list='destList' required maxlength='120' data-i18n-ph='dest_ph'>
+    <datalist id='destList'></datalist>
+    <button id='planBtn' data-i18n='plan'></button>
+  </form>
 </section>
 
-<section id="routeSec" class="hidden">
-  <h2>4. Route planner</h2>
-  <div class="tabs">
-    <button id="sortBest">Best</button>
-    <button id="sortCheap" class="off">Cheapest</button>
-    <button id="sortFew" class="off">Fewest transfers</button>
-  </div>
-  <div id="options"></div>
-  <p class="note">Fares and times are estimates from sample data. Confirm current fares with T-money or the Korea Transportation Card app and timetables before you travel.</p>
+<section id='routeSec' class='hidden' aria-labelledby='routeTitle'>
+  <h2 id='routeTitle' tabindex='-1' data-i18n='map_title'></h2>
+  <p id='routeSummary'></p>
+  <div id='options' class='map-actions'></div>
 </section>
 
-<section id="poiSec" class="hidden">
-  <h2>5. Sights near your destination</h2>
-  <div id="pois"></div>
+<section id='poiSec' class='hidden'>
+  <h2 data-i18n='s5'></h2>
+  <div id='pois'></div>
 </section>
 
 <section>
-  <h2>6. Show this to the driver or staff</h2>
-  <p class="muted">Tap a card to see the Korean text. Tap the speaker to hear it in Korean.</p>
-  <div id="phrases"></div>
+  <h2 data-i18n='s6'></h2>
+  <p class='muted' data-i18n='s6_hint'></p>
+  <div id='phrases'></div>
+  <details>
+    <summary data-i18n='voice_test'></summary>
+    <button class='ghost' id='voiceTest' data-i18n='voice_test'></button>
+    <p id='voiceStatus' class='muted' role='status'></p>
+  </details>
+  <audio id='player' preload='none'></audio>
 </section>
 
 <section>
-  <h2>7. Emergency and help (free)</h2>
-  <div id="help"></div>
+  <h2 data-i18n='s7'></h2>
+  <div id='help'></div>
+</section>
+
+<details class='diagnostics'>
+  <summary data-i18n='diagnostics'></summary>
+<section>
+  <h2 data-i18n='s8'></h2>
+  <p class='muted' data-i18n='s8_hint'></p>
+  <div id='integrations'></div>
 </section>
 
 <section>
-  <h2>8. Data connections</h2>
-  <p class="muted">Free sources for this app. Live data needs a server proxy so API keys stay private.</p>
-  <div id="integrations"></div>
+  <h2 data-i18n='s9'></h2>
+  <p class='muted' data-i18n='s9_hint'></p>
+  <button id='simBtn' data-i18n='sim_btn'></button>
+  <progress id='simBar' max='15' value='0'></progress>
+  <div id='simStatus' class='muted' aria-live='polite'></div>
+  <pre class='log' id='simLog'></pre>
 </section>
 
+</details>
 </main>
 
 <script>
-const T = {
-  en:{origin:"Current stop",nearest:"Nearest stop",plan:"Plan my route",speak:"Speak Korean",best:"Best",cheap:"Cheapest",few:"Fewest transfers",total:"Est. fare",time:"Est. time",transfers:"transfers",walk:"walk",take:"Take",get:"Get off at",show:"Show"},
-  ja:{origin:"現在地の停留所",nearest:"最寄りの停留所",plan:"ルートを検索",speak:"韓国語で読む",best:"おすすめ",cheap:"最安",few:"乗換が少ない",total:"推定運賃",time:"推定時間",transfers:"回乗換",walk:"徒歩",take:"乗る",get:"降りる",show:"表示"},
-  zh:{origin:"当前站点",nearest:"最近站点",plan:"规划路线",speak:"播放韩语",best:"推荐",cheap:"最便宜",few:"换乘最少",total:"预计票价",time:"预计时间",transfers:"次换乘",walk:"步行",take:"乘坐",get:"下车",show:"显示"},
-  vi:{origin:"Điểm dừng hiện tại",nearest:"Điểm dừng gần nhất",plan:"Lập lộ trình",speak:"Đọc tiếng Hàn",best:"Tốt nhất",cheap:"Rẻ nhất",few:"Ít chuyển tuyến",total:"Giá vé ước tính",time:"Thời gian ước tính",transfers:"lần chuyển",walk:"đi bộ",take:"Lên",get:"Xuống tại",show:"Hiển thị"},
-  es:{origin:"Parada actual",nearest:"Parada más cercana",plan:"Planear ruta",speak:"Hablar en coreano",best:"Mejor",cheap:"Más barato",few:"Menos transbordos",total:"Tarifa est.",time:"Tiempo est.",transfers:"transbordos",walk:"a pie",take:"Subir a",get:"Bajar en",show:"Mostrar"}
+const I18N={
+ en:{lookup_failed:'Live stop lookup unavailable. Choose a departure stop.',origin_selected:'Departure stop selected',gps_results:'Stops near your location',default_area:'Default area: Seoul Station',locating:'Getting your location…',loading_stops:'Looking up nearby stops…',diagnostics:'Diagnostics',open_directions:'Open Google Maps directions',map_title:'Public transport directions',scan_title:'Scan sign',title_sub:'Bus, subway and train routes with fares, Korean voice and sights.',s1:'1. Language',lang_label:'Your language (labels, phrase cards and spoken Korean hint)',s2:'2. Where am I?',origin_label:'From',gps_btn:'Use my location',scan_btn:'📷 Scan a station or stop sign',scan_ph:'Or type the name on the sign, e.g. 강남역 or Gangnam',scan_match:'Match',scan_note:'Photo text is read on your device. Korean and English signs are supported. Reading can take 10 to 30 seconds.',nearest:'Nearest stop',src_sample:'sample data',src_db:'database',src_gps:'GPS',src_scan:'sign scan',src_selected:'selected',gps_hint:'GPS works only when the page is opened on your phone with location allowed. Otherwise pick your stop above.',live_data:'Live data: {0} nearest stops from the national stop database.',sample_in_use:'Sample stops in use ({0}). Live stop lookup is not available right now.',gps_unavail:'GPS is not available here. Pick your stop above.',gps_denied:'Location was not allowed or unavailable. Pick your stop above.',err_nodata:'no stops found nearby',scan_reading:'Reading the sign...',scan_nomatch:'No known stop found. Read: {0}. Pick your stop above or type the name.',scan_unavail:'Scanning is not available in this view. Type the station name in the box below.',read_prefix:'Read:',no_text:'(no text)',s3:'3. Where to?',dest_label:'To',dest_ph:'e.g. Gyeongbokgung, Myeongdong, Gangnam',plan:'Find directions',speak:'Speak Korean',s4:'Plan a trip',sort_best:'Best',sort_cheap:'Cheapest',sort_few:'Fewest transfers',route_note:'Routes and fares are sample estimates. Live route data is not connected yet. Confirm fares with T-money or the Korea Transportation Card app and timetables before you travel.',pick_dest:'Pick a destination from the list (e.g. Gyeongbokgung, Myeongdong, Gangnam, Hongdae, Itaewon).',best:'Best',cheap:'Cheapest',few:'Fewest transfers',total:'Est. fare',time:'Est. time',transfers:'transfers',take:'Take',get:'Get off at',mode_subway:'SUBWAY',mode_bus:'BUS',min:'min',s5:'5. Sights near your destination',map_open:'Open in map:',s6:'6. Show this to the driver or staff',s6_hint:'Show the Korean text or tap the speaker to hear it.',s7:'7. Emergency and help (free)',call:'Call',help1_label:'Tourist hotline 1330',help1_val:'1330 in Korea, +82-2-1330 from abroad',help1_note:'Free, 24 hours, Korean, English, Japanese, Chinese and more. Also helps with complaints and interpretation.',help2_label:'Police',help2_note:'Crime or immediate danger.',help3_label:'Fire and ambulance',help3_note:'Fire, accident or medical emergency.',s8:'8. Data connections',s8_hint:'Stop data is served by the API of this app, so keys stay on the server.',integ1:'Bus stop database (national, 20261109)',integ1n:'Nearest-stop lookup served by /api/nearby from the Neon database.',integ2:'1330 tourist hotline',integ2n:'Phone number only. No key needed.',integ3:'Map links (Google, Naver, KakaoMap)',integ3n:'Opens in the browser or map app on your phone.',integ4:'TourAPI (Korea Tourism Organisation)',integ4n:'Free key from data.go.kr. Needs a server route so the key stays private.',integ5:'Seoul bus arrival API',integ5n:'Free key from data.go.kr. Covers Seoul bus stops only.',ready:'Ready',not_ready:'Not yet connected',s9:'9. Simulation (live check)',s9_hint:'Runs 5 languages, 3 times each. Each run changes the language, checks the phrase cards and calls /api/nearby for Seoul Station and Incheon Airport T1.',sim_btn:'Run simulation',sim_progress:'{0} of {1} runs done, {2} passed',sim_finished:'Finished: {0} of {1} runs passed.',sim_phrase_ok:'phrase cards OK',sim_phrase_fail:'phrase cards FAIL',sim_pass:'PASS',sim_fail:'FAIL',sim_run:'run result',poi_gyeongbokgung:'Joseon-era royal palace, first built in 1395. Changing-of-the-guard ceremony at the main gate; free entry with hanbok in many cases.',poi_myeongdong:'Shopping and street food district. Busy in the evenings; good for cosmetics shops and street snacks.',poi_gangnam:'Business and entertainment district, with COEX Mall and the Bongeunsa Buddhist temple nearby.',poi_hongdae:'Art, indie music and youth culture around Hongik University. Lively nightlife and street performances.',poi_itaewon:'International neighbourhood with many restaurants. Hill streets lead to the Seoul Mosque and the Leeum museum area.',poi_namsan:'Hill in central Seoul with N Seoul Tower and city views. Walk up from the Myeongdong area or take the cable car.',poi_bukchon:'Traditional hanok houses between Gyeongbokgung and Changdeokgung palaces. People live here, so keep noise low and do not enter private homes.',poi_dongdaemun:'Modern landmark designed by Zaha Hadid, near Dongdaemun and Gwangjang Market, known for street food.'},
+ ja:{lookup_failed:'最新の停留所を検索できません。出発地を選んでください。',origin_selected:'出発する停留所を選択しました',gps_results:'現在地付近の停留所',default_area:'既定エリア：ソウル駅',locating:'現在地を取得中…',loading_stops:'近くの停留所を検索中…',diagnostics:'診断',open_directions:'Google マップで経路を開く',map_title:'公共交通の経路',scan_title:'標識を読み取る',title_sub:'公共交通の路線、運賃、韓国語音声、観光地。',s1:'1. 言語',lang_label:'言語（表示、フレーズカード、韓国語読み上げ）',s2:'2. 現在地',origin_label:'出発地',gps_btn:'現在地を使う',scan_btn:'📷 駅や停留所の標識を撮影',scan_ph:'標識の名前を入力（例：강남역 または Gangnam）',scan_match:'照合',scan_note:'写真の文字は端末内で読み取ります。韓国語と英語の標識に対応しています。読み取りには10〜30秒かかる場合があります。',nearest:'最寄りの停留所',src_sample:'サンプルデータ',src_db:'データベース',src_gps:'GPS',src_scan:'標識読取',src_selected:'選択',gps_hint:'GPSは、スマートフォンでページを開き位置情報を許可した場合のみ使えます。それ以外は上で停留所を選んでください。',live_data:'全国データベースから最寄りの停留所 {0} 件を取得しました。',sample_in_use:'サンプルの停留所を使用中（{0}）。現在、最新の停留所検索は利用できません。',gps_unavail:'この画面ではGPSを使えません。上で停留所を選んでください。',gps_denied:'位置情報が許可されていないか、取得できません。上で停留所を選んでください。',err_nodata:'近くに停留所が見つかりません',scan_reading:'標識を読み取り中…',scan_nomatch:'既知の停留所が見つかりません。読み取り結果：{0}。上で停留所を選ぶか、名前を入力してください。',scan_unavail:'この画面では撮影による読み取りは使えません。下の欄に駅名を入力してください。',read_prefix:'読み取り：',no_text:'（文字なし）',s3:'3. 目的地',dest_label:'目的地',dest_ph:'例：景福宮、明洞、江南',plan:'経路を検索',speak:'韓国語で読む',s4:'経路を探す',sort_best:'おすすめ',sort_cheap:'最安',sort_few:'乗換が少ない',route_note:'ルートと運賃は目安のサンプルです。リアルタイムの経路データはまだ接続していません。乗車前に T-money または Korea Transportation Card アプリと時刻表で運賃をご確認ください。',pick_dest:'一覧から目的地を選んでください（例：景福宮、明洞、江南、弘大、梨泰院）。',best:'おすすめ',cheap:'最安',few:'乗換が少ない',total:'推定運賃',time:'推定時間',transfers:'回乗換',take:'乗車',get:'降車',mode_subway:'地下鉄',mode_bus:'バス',min:'分',s5:'5. 目的地周辺の観光地',map_open:'地図で開く：',s6:'6. 運転手や係員に見せる',s6_hint:'カードをタップすると韓国語が表示されます。スピーカーをタップすると韓国語で読み上げます。',s7:'7. 緊急時と相談窓口（無料）',call:'電話する',help1_label:'観光案内ホットライン 1330',help1_val:'韓国国内 1330、海外から +82-2-1330',help1_note:'無料、24時間、韓国語・英語・日本語・中国語など。苦情や通訳の相談にも対応しています。',help2_label:'警察',help2_note:'犯罪または差し迫った危険。',help3_label:'消防・救急',help3_note:'火災、事故、医療上の緊急時。',s8:'8. データ接続',s8_hint:'停留所データはこのアプリのAPIから提供され、キーはサーバー側で保管されます。',integ1:'バス停データベース（全国、20261109）',integ1n:'Neon データベースから /api/nearby 経由で最寄りの停留所を検索します。',integ2:'観光案内ホットライン 1330',integ2n:'電話番号のみ。キーは不要です。',integ3:'地図リンク（Google、Naver、KakaoMap）',integ3n:'ブラウザまたはスマートフォンの地図アプリで開きます。',integ4:'TourAPI（韓国観光公社）',integ4n:'data.go.kr で無料のキーを取得。キーを非公開にするためサーバー経由が必要です。',integ5:'ソウル バス到着情報API',integ5n:'data.go.kr で無料のキーを取得。ソウルのバス停のみ対象です。',ready:'利用可能',not_ready:'未接続',s9:'9. シミュレーション（ライブ確認）',s9_hint:'5言語 × 各3回実行します。各回で言語を切り替え、フレーズカードを確認し、ソウル駅と仁川空港T1で /api/nearby を呼び出します。',sim_btn:'シミュレーションを実行',sim_progress:'{0} / {1} 回完了、{2} 回合格',sim_finished:'完了：{1} 回中 {0} 回合格。',sim_phrase_ok:'フレーズカード OK',sim_phrase_fail:'フレーズカード FAIL',sim_pass:'合格',sim_fail:'不合格',sim_run:'結果',poi_gyeongbokgung:'朝鮮王朝の王宮で、1395年に創建されました。正門では守門将交代式が行われ、多くの場合ハンボックで入場すると無料です。',poi_myeongdong:'ショッピングと屋台グルメの街。夜は特に賑わい、コスメ店や軽食が人気です。',poi_gangnam:'ビジネスと娯楽の街。近くにCOEXモールと奉恩寺があります。',poi_hongdae:'弘益大学周辺のアート、インディー音楽、若者文化の街。夜遊びやストリートパフォーマンスが盛んです。',poi_itaewon:'多国籍の街で、レストランが多い地区。坂道を上るとソウルモスクやリウム美術館エリアへ行けます。',poi_namsan:'ソウル中心部の山。Nソウルタワーからの眺めが良く、明洞から歩くかケーブルカーで行けます。',poi_bukchon:'景福宮と昌徳宮の間にある伝統的な韓屋の村。人が暮らしているので静かに歩き、私有の家には入らないでください。',poi_dongdaemun:'ザハ・ハディッド設計の現代的な建物。東大門と広蔵市場の近くで、屋台グルメでも知られています。'},
+ zh:{lookup_failed:'暂时无法实时查询站点。请选择出发站点。',origin_selected:'已选择出发站点',gps_results:'您附近的站点',default_area:'默认区域：首尔站',locating:'正在获取您的位置…',loading_stops:'正在查找附近站点…',diagnostics:'诊断',open_directions:'在 Google 地图中打开路线',map_title:'公共交通路线',scan_title:'扫描站牌',title_sub:'公交、地铁和火车路线，含票价、韩语语音和景点。',s1:'1. 语言',lang_label:'你的语言（界面、短语卡片和韩语语音提示）',s2:'2. 我在哪里？',origin_label:'出发地',gps_btn:'使用我的位置',scan_btn:'📷 扫描车站或站牌',scan_ph:'或输入站牌上的名称，例如 강남역 或 Gangnam',scan_match:'匹配',scan_note:'照片文字在您的设备上识别。支持韩文和英文站牌。识别可能需要10到30秒。',nearest:'最近站点',src_sample:'示例数据',src_db:'数据库',src_gps:'GPS',src_scan:'站牌识别',src_selected:'已选择',gps_hint:'仅当您在手机上打开页面并允许定位时，GPS才可用。否则请在上方选择站点。',live_data:'实时数据：来自全国站点数据库的最近 {0} 个站点。',sample_in_use:'正在使用示例站点（{0}）。目前无法实时查询站点。',gps_unavail:'此处无法使用GPS。请在上方选择站点。',gps_denied:'未允许定位或无法获取位置。请在上方选择站点。',err_nodata:'附近没有找到站点',scan_reading:'正在识别站牌…',scan_nomatch:'未找到已知站点。识别结果：{0}。请在上方选择站点或输入名称。',scan_unavail:'此视图无法扫描。请在下方输入站名。',read_prefix:'识别：',no_text:'（无文字）',s3:'3. 去哪里？',dest_label:'目的地',dest_ph:'例如：景福宫、明洞、江南',plan:'查找路线',speak:'朗读韩语',s4:'规划行程',sort_best:'推荐',sort_cheap:'最便宜',sort_few:'换乘最少',route_note:'路线和票价为示例估算。尚未接入实时路线数据。出行前请通过 T-money 或 Korea Transportation Card 应用及时刻表确认票价。',pick_dest:'请从列表中选择目的地（例如：景福宫、明洞、江南、弘大、梨泰院）。',best:'推荐',cheap:'最便宜',few:'换乘最少',total:'预计票价',time:'预计时间',transfers:'次换乘',take:'乘坐',get:'下车',mode_subway:'地铁',mode_bus:'公交',min:'分钟',s5:'5. 目的地附近的景点',map_open:'在地图中打开：',s6:'6. 给司机或工作人员看',s6_hint:'点击卡片查看韩文。点击喇叭可用韩语朗读。',s7:'7. 紧急求助（免费）',call:'拨打',help1_label:'旅游热线 1330',help1_val:'韩国境内拨 1330，境外拨 +82-2-1330',help1_note:'免费，24小时，提供韩语、英语、日语、中文等服务，也可咨询投诉和翻译。',help2_label:'警察',help2_note:'犯罪或紧急危险。',help3_label:'消防与急救',help3_note:'火灾、事故或医疗紧急情况。',s8:'8. 数据连接',s8_hint:'站点数据由本应用的 API 提供，密钥保存在服务器端。',integ1:'公交站点数据库（全国，20261109）',integ1n:'通过 /api/nearby 从 Neon 数据库查询最近站点。',integ2:'旅游热线 1330',integ2n:'仅需电话号码，无需密钥。',integ3:'地图链接（Google、Naver、KakaoMap）',integ3n:'在浏览器或手机地图应用中打开。',integ4:'TourAPI（韩国观光公社）',integ4n:'在 data.go.kr 免费申请密钥。需要服务器中转以保护密钥。',integ5:'首尔公交到站 API',integ5n:'在 data.go.kr 免费申请密钥。仅覆盖首尔公交站。',ready:'已就绪',not_ready:'未接入',s9:'9. 模拟（实时检查）',s9_hint:'运行5种语言，每种3次。每次都会切换语言、检查短语卡片，并对首尔站和仁川机场T1调用 /api/nearby。',sim_btn:'运行模拟',sim_progress:'已完成 {0} / {1} 次，通过 {2} 次',sim_finished:'完成：{1} 次中通过 {0} 次。',sim_phrase_ok:'短语卡片 正常',sim_phrase_fail:'短语卡片 失败',sim_pass:'通过',sim_fail:'失败',sim_run:'结果',poi_gyeongbokgung:'朝鲜王朝的王宫，建于1395年。正门有守门仪式；多数情况下穿韩服入场免费。',poi_myeongdong:'购物和街头小吃区。晚上特别热闹，适合逛化妆品店和品尝小吃。',poi_gangnam:'商务和娱乐区，附近有 COEX 购物中心和奉恩寺。',poi_hongdae:'弘益大学周边的艺术、独立音乐和青年文化区。夜生活活跃，街头表演丰富。',poi_itaewon:'国际化街区，餐厅众多。坡道向上可到首尔清真寺和 Leeum 美术馆一带。',poi_namsan:'首尔市中心的山丘，可以俯瞰城市景色。可从明洞步行上山或乘缆车。',poi_bukchon:'景福宫和昌德宫之间的传统韩屋村。这里有居民生活，请保持安静，勿进入私人住宅。',poi_dongdaemun:'扎哈·哈迪德设计的现代地标，靠近东大门和广藏市场，以街头美食著称。'},
+ vi:{lookup_failed:'Chưa thể tra cứu trạm trực tiếp. Hãy chọn trạm xuất phát.',origin_selected:'Đã chọn trạm xuất phát',gps_results:'Các trạm gần vị trí của bạn',default_area:'Khu vực mặc định: Ga Seoul',locating:'Đang lấy vị trí của bạn…',loading_stops:'Đang tìm các trạm gần đây…',diagnostics:'Chẩn đoán',open_directions:'Mở chỉ đường trên Google Maps',map_title:'Đường đi bằng phương tiện công cộng',scan_title:'Quét biển',title_sub:'Tuyến xe buýt, tàu điện ngầm và tàu hỏa kèm giá vé, giọng nói tiếng Hàn và điểm tham quan.',s1:'1. Ngôn ngữ',lang_label:'Ngôn ngữ của bạn (nhãn, thẻ câu và gợi ý đọc tiếng Hàn)',s2:'2. Tôi đang ở đâu?',origin_label:'Điểm đi',gps_btn:'Dùng vị trí của tôi',scan_btn:'📷 Quét biển ga hoặc biển trạm',scan_ph:'Hoặc nhập tên trên biển, ví dụ 강남역 hoặc Gangnam',scan_match:'Khớp',scan_note:'Chữ trong ảnh được đọc ngay trên thiết bị. Hỗ trợ biển tiếng Hàn và tiếng Anh. Việc đọc có thể mất 10 đến 30 giây.',nearest:'Trạm gần nhất',src_sample:'dữ liệu mẫu',src_db:'cơ sở dữ liệu',src_gps:'GPS',src_scan:'quét biển',src_selected:'đã chọn',gps_hint:'GPS chỉ hoạt động khi bạn mở trang trên điện thoại và cho phép định vị. Nếu không, hãy chọn trạm ở trên.',live_data:'Dữ liệu trực tiếp: {0} trạm gần nhất từ cơ sở dữ liệu trạm quốc gia.',sample_in_use:'Đang dùng trạm mẫu ({0}). Hiện chưa tra cứu được trạm trực tiếp.',gps_unavail:'Không dùng được GPS ở đây. Hãy chọn trạm ở trên.',gps_denied:'Chưa cho phép định vị hoặc không lấy được vị trí. Hãy chọn trạm ở trên.',err_nodata:'không tìm thấy trạm gần đây',scan_reading:'Đang đọc biển…',scan_nomatch:'Không tìm thấy trạm đã biết. Đọc được: {0}. Hãy chọn trạm ở trên hoặc nhập tên.',scan_unavail:'Không quét được trong chế độ này. Hãy nhập tên ga vào ô bên dưới.',read_prefix:'Đọc được:',no_text:'(không có chữ)',s3:'3. Tôi muốn đi đâu?',dest_label:'Điểm đến',dest_ph:'Ví dụ: Gyeongbokgung, Myeongdong, Gangnam',plan:'Tìm đường',speak:'Đọc tiếng Hàn',s4:'Lên kế hoạch chuyến đi',sort_best:'Tốt nhất',sort_cheap:'Rẻ nhất',sort_few:'Ít chuyển tuyến nhất',route_note:'Lộ trình và giá vé chỉ là ước tính mẫu. Chưa kết nối dữ liệu lộ trình trực tiếp. Trước khi đi, hãy kiểm tra giá vé bằng ứng dụng T-money hoặc Korea Transportation Card và lịch chạy.',pick_dest:'Hãy chọn điểm đến trong danh sách (ví dụ: Gyeongbokgung, Myeongdong, Gangnam, Hongdae, Itaewon).',best:'Tốt nhất',cheap:'Rẻ nhất',few:'Ít chuyển tuyến nhất',total:'Giá vé ước tính',time:'Thời gian ước tính',transfers:'lần chuyển tuyến',take:'Lên',get:'Xuống tại',mode_subway:'TÀU ĐIỆN NGẦM',mode_bus:'XE BUÝT',min:'phút',s5:'5. Điểm tham quan gần điểm đến',map_open:'Mở trên bản đồ:',s6:'6. Đưa cho tài xế hoặc nhân viên xem',s6_hint:'Chạm vào thẻ để xem chữ tiếng Hàn. Chạm vào loa để nghe bằng tiếng Hàn.',s7:'7. Khẩn cấp và trợ giúp (miễn phí)',call:'Gọi',help1_label:'Đường dây du lịch 1330',help1_val:'1330 trong nước Hàn, +82-2-1330 từ nước ngoài',help1_note:'Miễn phí, 24 giờ, có tiếng Hàn, Anh, Nhật, Trung và nhiều ngôn ngữ khác. Hỗ trợ khiếu nại và thông dịch.',help2_label:'Cảnh sát',help2_note:'Tội phạm hoặc nguy hiểm trước mắt.',help3_label:'Cứu hỏa và cấp cứu',help3_note:'Cháy, tai nạn hoặc khẩn cấp y tế.',s8:'8. Kết nối dữ liệu',s8_hint:'Dữ liệu trạm do API của chính ứng dụng này cung cấp, nên khóa được giữ trên máy chủ.',integ1:'Cơ sở dữ liệu trạm xe buýt (toàn quốc, 20261109)',integ1n:'Tra cứu trạm gần nhất qua /api/nearby từ cơ sở dữ liệu Neon.',integ2:'Đường dây du lịch 1330',integ2n:'Chỉ có số điện thoại. Không cần khóa.',integ3:'Liên kết bản đồ (Google, Naver, KakaoMap)',integ3n:'Mở trên trình duyệt hoặc ứng dụng bản đồ trên điện thoại.',integ4:'TourAPI (Tổ chức Du lịch Hàn Quốc)',integ4n:'Khóa miễn phí từ data.go.kr. Cần tuyến máy chủ để giữ khóa được riêng tư.',integ5:'API thời gian đến xe buýt Seoul',integ5n:'Khóa miễn phí từ data.go.kr. Chỉ gồm các trạm xe buýt ở Seoul.',ready:'Sẵn sàng',not_ready:'Chưa kết nối',s9:'9. Mô phỏng (kiểm tra trực tiếp)',s9_hint:'Chạy 5 ngôn ngữ, mỗi ngôn ngữ 3 lần. Mỗi lần đổi ngôn ngữ, kiểm tra thẻ câu và gọi /api/nearby cho ga Seoul và sân bay Incheon T1.',sim_btn:'Chạy mô phỏng',sim_progress:'Đã chạy {0} / {1} lần, đạt {2} lần',sim_finished:'Hoàn tất: đạt {0} / {1} lần.',sim_phrase_ok:'thẻ câu OK',sim_phrase_fail:'thẻ câu LỖI',sim_pass:'ĐẠT',sim_fail:'LỖI',sim_run:'kết quả',poi_gyeongbokgung:'Cung điện hoàng gia thời Joseon, xây dựng năm 1395. Có nghi lễ đổi lính canh ở cổng chính; nhiều trường hợp mặc hanbok được vào miễn phí.',poi_myeongdong:'Khu mua sắm và ẩm thực đường phố. Đông vào buổi tối, hợp để mua mỹ phẩm và ăn vặt.',poi_gangnam:'Khu kinh doanh và giải trí, gần trung tâm COEX và chùa Bongeunsa.',poi_hongdae:'Khu nghệ thuật, nhạc indie và văn hóa giới trẻ quanh Đại học Hongik. Nhộn nhịp về đêm và có biểu diễn đường phố.',poi_itaewon:'Khu phố quốc tế với nhiều nhà hàng. Các con dốc dẫn đến Nhà thờ Hồi giáo Seoul và khu bảo tàng Leeum.',poi_namsan:'Ngọn đồi giữa trung tâm Seoul với Tháp N Seoul và tầm nhìn thành phố. Có thể đi bộ từ Myeongdong hoặc đi cáp treo.',poi_bukchon:'Làng nhà hanok truyền thống giữa cung Gyeongbokgung và Changdeokgung. Có người sinh sống nên hãy giữ yên lặng và không vào nhà riêng.',poi_dongdaemun:'Công trình hiện đại do Zaha Hadid thiết kế, gần Dongdaemun và chợ Gwangjang, nổi tiếng với ẩm thực đường phố.'},
+ es:{lookup_failed:'La búsqueda en directo no está disponible. Elige una parada de salida.',origin_selected:'Parada de salida seleccionada',gps_results:'Paradas cerca de tu ubicación',default_area:'Zona predeterminada: estación de Seúl',locating:'Obteniendo tu ubicación…',loading_stops:'Buscando paradas cercanas…',diagnostics:'Diagnóstico',open_directions:'Abrir indicaciones en Google Maps',map_title:'Ruta en transporte público',scan_title:'Escanear señal',title_sub:'Rutas de autobús, metro y tren con tarifas, voz coreana y lugares de interés.',s1:'1. Idioma',lang_label:'Tu idioma (etiquetas, tarjetas de frases y pista de coreano hablado)',s2:'2. ¿Dónde estoy?',origin_label:'Origen',gps_btn:'Usar mi ubicación',scan_btn:'📷 Escanear una estación o señal de parada',scan_ph:'O escribe el nombre de la señal, p. ej. 강남역 o Gangnam',scan_match:'Buscar',scan_note:'El texto de la foto se lee en tu dispositivo. Se admiten señales en coreano e inglés. La lectura puede tardar de 10 a 30 segundos.',nearest:'Parada más cercana',src_sample:'datos de ejemplo',src_db:'base de datos',src_gps:'GPS',src_scan:'escaneo de señal',src_selected:'seleccionada',gps_hint:'El GPS solo funciona si abres la página en el móvil y permites la ubicación. Si no, elige tu parada arriba.',live_data:'Datos en vivo: {0} paradas más cercanas de la base de datos nacional.',sample_in_use:'Usando paradas de ejemplo ({0}). La búsqueda en vivo no está disponible ahora.',gps_unavail:'El GPS no está disponible aquí. Elige tu parada arriba.',gps_denied:'No se permitió la ubicación o no está disponible. Elige tu parada arriba.',err_nodata:'no hay paradas cercanas',scan_reading:'Leyendo la señal…',scan_nomatch:'No se encontró ninguna parada conocida. Leído: {0}. Elige tu parada arriba o escribe el nombre.',scan_unavail:'El escaneo no está disponible en esta vista. Escribe el nombre de la estación en la casilla de abajo.',read_prefix:'Leído:',no_text:'(sin texto)',s3:'3. ¿A dónde vas?',dest_label:'Destino',dest_ph:'p. ej. Gyeongbokgung, Myeongdong, Gangnam',plan:'Buscar ruta',speak:'Hablar en coreano',s4:'Planifica tu viaje',sort_best:'Mejor',sort_cheap:'Más barato',sort_few:'Menos transbordos',route_note:'Las rutas y tarifas son estimaciones de ejemplo. Aún no hay datos de ruta en directo. Confirma las tarifas con la app T-money o Korea Transportation Card y los horarios antes de viajar.',pick_dest:'Elige un destino de la lista (p. ej. Gyeongbokgung, Myeongdong, Gangnam, Hongdae, Itaewon).',best:'Mejor',cheap:'Más barato',few:'Menos transbordos',total:'Tarifa est.',time:'Tiempo est.',transfers:'transbordos',take:'Sube en',get:'Baja en',mode_subway:'METRO',mode_bus:'AUTOBÚS',min:'min',s5:'5. Lugares de interés cerca de tu destino',map_open:'Abrir en el mapa:',s6:'6. Muéstralo al conductor o al personal',s6_hint:'Toca una tarjeta para ver el texto en coreano. Toca el altavoz para escucharlo en coreano.',s7:'7. Emergencias y ayuda (gratis)',call:'Llamar',help1_label:'Línea de turismo 1330',help1_val:'1330 dentro de Corea, +82-2-1330 desde el extranjero',help1_note:'Gratis, 24 horas, en coreano, inglés, japonés, chino y más. También ayuda con reclamaciones e interpretación.',help2_label:'Policía',help2_note:'Delito o peligro inmediato.',help3_label:'Bomberos y ambulancia',help3_note:'Incendio, accidente o emergencia médica.',s8:'8. Conexiones de datos',s8_hint:'Los datos de paradas los sirve la API de esta app, así que las claves permanecen en el servidor.',integ1:'Base de datos de paradas de autobús (nacional, 20261109)',integ1n:'Búsqueda de la parada más cercana mediante /api/nearby desde la base de datos Neon.',integ2:'Línea de turismo 1330',integ2n:'Solo número de teléfono. No necesita clave.',integ3:'Enlaces de mapa (Google, Naver, KakaoMap)',integ3n:'Se abre en el navegador o en la app de mapas del móvil.',integ4:'TourAPI (Organización de Turismo de Corea)',integ4n:'Clave gratuita en data.go.kr. Necesita una ruta de servidor para mantener la clave privada.',integ5:'API de llegada de autobuses de Seúl',integ5n:'Clave gratuita en data.go.kr. Solo cubre las paradas de Seúl.',ready:'Listo',not_ready:'No conectado todavía',s9:'9. Simulación (comprobación en vivo)',s9_hint:'Ejecuta 5 idiomas, 3 veces cada uno. Cada ejecución cambia el idioma, comprueba las tarjetas de frases y llama a /api/nearby para la estación de Seúl y el aeropuerto de Incheon T1.',sim_btn:'Ejecutar simulación',sim_progress:'{0} de {1} ejecuciones, {2} superadas',sim_finished:'Terminado: {0} de {1} ejecuciones superadas.',sim_phrase_ok:'tarjetas de frases OK',sim_phrase_fail:'tarjetas de frases FALLO',sim_pass:'SUPERADA',sim_fail:'FALLO',sim_run:'resultado',poi_gyeongbokgung:'Palacio real de la época Joseon, construido en 1395. Ceremonia de cambio de guardia en la puerta principal; en muchos casos la entrada es gratis con hanbok.',poi_myeongdong:'Zona de compras y comida callejera. Muy animada por la noche; buena para tiendas de cosmética y aperitivos.',poi_gangnam:'Zona de negocios y ocio, con el centro COEX y el templo budista Bongeunsa cerca.',poi_hongdae:'Arte, música indie y cultura joven alrededor de la Universidad Hongik. Vida nocturna animada y espectáculos callejeros.',poi_itaewon:'Barrio internacional con muchos restaurantes. Las calles en cuesta llevan a la Mezquita de Seúl y al museo Leeum.',poi_namsan:'Colina en el centro de Seúl con la Torre N Seoul y vistas de la ciudad. Se sube a pie desde Myeongdong o en teleférico.',poi_bukchon:'Casas hanok tradicionales entre los palacios Gyeongbokgung y Changdeokgung. Vive gente aquí, así que mantén el silencio y no entres en casas privadas.',poi_dongdaemun:'Edificio moderno diseñado por Zaha Hadid, cerca de Dongdaemun y del mercado Gwangjang, conocido por su comida callejera.'}
 };
-// Sample stops (illustrative coordinates, not authoritative data)
+const V={
+ en:{voice_test:'Test voice',voice_ok:'Korean voice ready: {0}',voice_none:'No Korean voice found on this device. Playing built-in Korean audio.',voice_fail:'Audio could not play. Check your connection or volume.',voice_hint:'Korean speech uses your device voice when available. If it is silent, install a Korean speech pack in your phone or computer settings.',voice_auto:'Speak automatically when I pick a stop or plan a route'},
+ ja:{voice_test:'音声をテスト',voice_ok:'韓国語の音声が利用可能：{0}',voice_none:'この端末に韓国語の音声が見つかりません。内蔵の韓国語音声を再生します。',voice_fail:'音声を再生できませんでした。接続または音量を確認してください。',voice_hint:'韓国語の読み上げは、可能な場合端末の音声を使います。無音の場合は、端末の設定で韓国語の音声パックをインストールしてください。',voice_auto:'停留所を選んだときやルートを検索したときに自動で読み上げる'},
+ zh:{voice_test:'测试语音',voice_ok:'韩语语音可用：{0}',voice_none:'本设备未找到韩语语音，将播放内置韩语语音。',voice_fail:'无法播放音频，请检查网络或音量。',voice_hint:'韩语朗读在可用时使用设备语音。如果没有声音，请在手机或电脑设置中安装韩语语音包。',voice_auto:'选择站点或规划路线时自动朗读'},
+ vi:{voice_test:'Thử giọng nói',voice_ok:'Giọng tiếng Hàn đã sẵn sàng: {0}',voice_none:'Không tìm thấy giọng tiếng Hàn trên thiết bị này. Sẽ phát âm thanh tiếng Hàn có sẵn.',voice_fail:'Không phát được âm thanh. Hãy kiểm tra kết nối hoặc âm lượng.',voice_hint:'Đọc tiếng Hàn dùng giọng của thiết bị khi có. Nếu không có tiếng, hãy cài gói giọng tiếng Hàn trong cài đạt.',voice_auto:'Tự động đọc khi chọn trạm hoặc lập lộ trình'},
+ es:{voice_test:'Probar voz',voice_ok:'Voz en coreano lista: {0}',voice_none:'No se encontró una voz en coreano en este dispositivo. Se reproducirá el audio coreano incluido.',voice_fail:'No se pudo reproducir el audio. Revisa la conexión o el volumen.',voice_hint:'La voz coreana usa la voz del dispositivo cuando está disponible. Si no suena, instala un paquete de voz coreano en los ajustes.',voice_auto:'Leer en voz alta al elegir una parada o planificar una ruta'}
+};
+const t=k=>(I18N[lang]&&I18N[lang][k])||(V[lang]&&V[lang][k])||I18N.en[k]||V.en[k]||k;
+const fmt=(s,a)=>{let o=s;(a||[]).forEach((v,i)=>{o=o.split('{'+i+'}').join(String(v));});return o;};
+
 const STOPS=[
- {id:"sst",name:"Seoul Station",ko:"서울역",lat:37.5547,lng:126.9707},
- {id:"myd",name:"Myeongdong Station",ko:"명동역",lat:37.5609,lng:126.9863},
- {id:"gbg",name:"Gyeongbokgung Station",ko:"경복궁역",lat:37.5759,lng:126.9735},
- {id:"gng",name:"Gangnam Station",ko:"강남역",lat:37.4979,lng:127.0276},
- {id:"hdg",name:"Hongik Univ. Station",ko:"홍대입구역",lat:37.5571,lng:126.9245},
- {id:"itw",name:"Itaewon Station",ko:"이태원역",lat:37.5345,lng:126.9946}
+ {id:'sst',name:'Seoul Station',ko:'서울역',lat:37.5547,lng:126.9707},
+ {id:'myd',name:'Myeongdong Station',ko:'명동역',lat:37.5609,lng:126.9863},
+ {id:'gbg',name:'Gyeongbokgung Station',ko:'경복궁역',lat:37.5759,lng:126.9735},
+ {id:'gng',name:'Gangnam Station',ko:'강남역',lat:37.4979,lng:127.0276},
+ {id:'hdg',name:'Hongik Univ. Station',ko:'홍대입구역',lat:37.5571,lng:126.9245},
+ {id:'itw',name:'Itaewon Station',ko:'이태원역',lat:37.5345,lng:126.9946}
 ];
-// Sample journeys: each option lists legs by mode (bus, subway, train)
-const ROUTES={
- "sst>gng":[
-  {name:"Subway Line 1 + Line 2",legs:[{m:"subway",line:"Line 1",from:"Seoul Station",to:"Jonggak → Line 2 transfer",min:12},{m:"subway",line:"Line 2",from:"Transfer",to:"Gangnam Station",min:22}],fare:1400,transfers:1},
-  {name:"Bus 402 (sample)",legs:[{m:"bus",line:"Bus 402 (sample)",from:"Seoul Station bus stop",to:"Gangnam Station bus stop",min:48}],fare:1500,transfers:0},
-  {name:"Subway + Bus combo",legs:[{m:"subway",line:"Line 4",from:"Seoul Station",to:"Samgakji",min:10},{m:"bus",line:"Bus 146 (sample)",from:"Samgakji",to:"Gangnam",min:20}],fare:2800,transfers:1}
- ],
- default:[
-  {name:"Subway (suggested)",legs:[{m:"subway",line:"Subway",from:"Origin",to:"Destination",min:30}],fare:1400,transfers:0},
-  {name:"Bus (suggested)",legs:[{m:"bus",line:"Bus",from:"Origin stop",to:"Destination stop",min:45}],fare:1500,transfers:0}
- ]
-};
 const POIS={
- "Gyeongbokgung":{ko:"경복궁",desc:"Joseon-era royal palace, first built in 1395. Changing-of-the-guard ceremony at the main gate; free entry with hanbok in many cases."},
- "Myeongdong":{ko:"명동",desc:"Shopping and street food district. Busy in the evenings; good for cosmetics shops and street snacks."},
- "Gangnam":{ko:"강남",desc:"Business and entertainment district, with COEX Mall and the Bongeunsa Buddhist temple nearby."},
- "Hongdae":{ko:"홍대",desc:"Art, indie music and youth culture around Hongik University. Lively nightlife and street performances."},
- "Itaewon":{ko:"이태원",desc:"International neighbourhood with many restaurants. Hill streets lead to the Seoul Mosque and the Leeum museum area."}
+ 'Gyeongbokgung':{ko:'경복궁',id:'gyeongbokgung'},
+ 'Myeongdong':{ko:'명동',id:'myeongdong'},
+ 'Gangnam':{ko:'강남',id:'gangnam'},
+ 'Hongdae':{ko:'홍대',id:'hongdae'},
+ 'Itaewon':{ko:'이태원',id:'itaewon'},
+ 'Namsan':{ko:'남산',id:'namsan'},
+ 'Bukchon':{ko:'북촌한옥마을',id:'bukchon'},
+ 'Dongdaemun':{ko:'동대문디자인플라자',id:'dongdaemun'}
 };
 const PHRASES=[
- {ko:"이 정류장에서 내려 주세요.",en:"Please let me off at this stop.",ja:"この停留所で降ろしてください。",zh:"请在这个站下车。",vi:"Cho tôi xuống ở trạm này.",es:"Por favor, déjeme en esta parada."},
- {ko:"교통카드로 결제할게요.",en:"I'll pay with my transit card.",ja:"交通カードで払います。",zh:"我用交通卡付款。",vi:"Tôi sẽ thanh toán bằng thẻ giao thông.",es:"Pagaré con la tarjeta de transporte."},
- {ko:"이 역은 어디인가요?",en:"Which station is this?",ja:"ここはどの駅ですか？",zh:"这是哪一站？",vi:"Đây là ga nào?",es:"¿Qué estación es esta?"},
- {ko:"환승은 어디서 하나요?",en:"Where do I transfer?",ja:"乗り換えはどこですか？",zh:"在哪里换乘？",vi:"Chuyển tuyến ở đâu?",es:"¿Dónde hago el transbordo?"},
- {ko:"도와주셔서 감사합니다.",en:"Thank you for your help.",ja:"助けてくれてありがとうございます。",zh:"谢谢您的帮助。",vi:"Cảm ơn sự giúp đỡ của bạn.",es:"Gracias por su ayuda."},
- {ko:"화장실은 어디에 있나요?",en:"Where is the restroom?",ja:"トイレはどこですか？",zh:"厕所在哪里？",vi:"Nhà vệ sinh ở đâu?",es:"¿Dónde está el baño?"},
- {ko:"병원에 가야 해요. 도와주세요.",en:"I need a hospital. Please help me.",ja:"病院に行く必要があります。助けてください。",zh:"我需要去医院，请帮帮我。",vi:"Tôi cần đến bệnh viện. Xin giúp tôi.",es:"Necesito un hospital. Por favor, ayúdeme."}
+ {ko:'이 정류장에서 내려 주세요.',en:'Please let me off at this stop.',ja:'この停留所で降ろしてください。',zh:'请在这个站下车。',vi:'Cho tôi xuống ở trạm này.',es:'Por favor, déjeme en esta parada.'},
+ {ko:'교통카드로 결제할게요.',en:'I will pay with my transit card.',ja:'交通カードで払います。',zh:'我用交通卡付款。',vi:'Tôi sẽ thanh toán bằng thẻ giao thông.',es:'Pagaré con la tarjeta de transporte.'},
+ {ko:'이 역은 어디인가요?',en:'Which station is this?',ja:'ここはどの駅ですか？',zh:'这是哪一站？',vi:'Đây là ga nào?',es:'¿Qué estación es esta?'},
+ {ko:'환승은 어디서 하나요?',en:'Where do I transfer?',ja:'乗り換えはどこですか？',zh:'在哪里换乘？',vi:'Chuyển tuyến ở đâu?',es:'¿Dónde hago el transbordo?'},
+ {ko:'도와주셔서 감사합니다.',en:'Thank you for your help.',ja:'助けてくれてありがとうございます。',zh:'谢谢您的帮助。',vi:'Cảm ơn sự giúp đỡ của bạn.',es:'Gracias por su ayuda.'},
+ {ko:'화장실은 어디에 있나요?',en:'Where is the restroom?',ja:'トイレはどこですか？',zh:'厕所在哪里？',vi:'Nhà vệ sinh ở đâu?',es:'¿Dónde está el baño?'},
+ {ko:'병원에 가야 해요. 도와주세요.',en:'I need a hospital. Please help me.',ja:'病院に行く必要があります。助けてください。',zh:'我需要去医院，请帮帮我。',vi:'Tôi cần đến bệnh viện. Xin giúp tôi.',es:'Necesito un hospital. Por favor, ayúdeme.'}
 ];
-// Extra sights (free TourAPI-style descriptions, to be replaced with live data)
-Object.assign(POIS,{
- "Namsan":{ko:"남산",desc:"Hill in central Seoul with N Seoul Tower and city views. Walk up from the Myeongdong area or take the cable car."},
- "Bukchon":{ko:"북촌한옥마을",desc:"Traditional hanok houses between Gyeongbokgung and Changdeokgung palaces. People live here, so keep noise low and do not enter private homes."},
- "Dongdaemun":{ko:"동대문디자인플라자",desc:"Modern landmark designed by Zaha Hadid, near Dongdaemun and Gwangjang Market, known for street food."}
-});
-// Help and data sources (free)
 const HELP=[
- {label:"Tourist hotline 1330",value:"1330 in Korea, +82-2-1330 from abroad",note:"Free, 24 hours, Korean, English, Japanese, Chinese and more. Also helps with complaints and interpretation.",tel:"1330"},
- {label:"Police",value:"112",note:"Crime or immediate danger.",tel:"112"},
- {label:"Fire and ambulance",value:"119",note:"Fire, accident or medical emergency.",tel:"119"}
+ {label:'help1_label',val:'help1_val',note:'help1_note',tel:'1330'},
+ {label:'help2_label',val:null,note:'help2_note',tel:'112'},
+ {label:'help3_label',val:null,note:'help3_note',tel:'119'}
 ];
 const INTEG=[
- {name:"1330 tourist hotline",ready:true,note:"Phone number only. No key needed."},
- {name:"Map links (Google, Naver, KakaoMap)",ready:true,note:"Opens in the browser or map app on your phone."},
- {name:"TourAPI (Korea Tourism Organisation)",ready:false,note:"Free key from data.go.kr. Needs a server proxy so the key stays private."},
- {name:"Seoul bus arrival API",ready:false,note:"Free key from data.go.kr. Needs a server proxy. Covers Seoul bus stops only."},
- {name:"Other regional bus APIs (Incheon, Gyeonggi, Daejeon)",ready:false,note:"Free keys from data.go.kr. Each region needs its own integration."}
+ {name:'integ1',note:'integ1n',ready:true},
+ {name:'integ2',note:'integ2n',ready:true},
+ {name:'integ3',note:'integ3n',ready:true},
+ {name:'integ4',note:'integ4n',ready:false},
+ {name:'integ5',note:'integ5n',ready:false}
 ];
-function mapLinks(p){
-  const q=encodeURIComponent(p.ko);
-  return `<div class="muted">Open in map: <a href="https://www.google.com/maps/search/?api=1&query=${q}">Google Maps</a> | <a href="https://map.naver.com/v5/search/${q}">Naver Map</a> | <a href="https://map.kakao.com/?q=${q}">KakaoMap</a></div>`;
-}
-function renderHelp(){
-  $("help").innerHTML=HELP.map(h=>`<div class="card"><b>${esc(h.label)}</b><div class="kr">${esc(h.value)}</div><div class="muted">${esc(h.note)}</div>${h.tel?`<a href="tel:${h.tel}">Call ${h.tel}</a>`:""}</div>`).join("");
-  $("integrations").innerHTML=INTEG.map(i=>`<div class="card"><b>${esc(i.name)}</b> <span class="badge ${i.ready?"g":""}">${i.ready?"Ready":"Not yet connected"}</span><div class="muted">${esc(i.note)}</div></div>`).join("");
-}
+const SIM_CASES=[
+ {name:'Seoul Station',lat:37.5547,lng:126.9707,expect:'서울역버스환승센터'},
+ {name:'Incheon Airport T1',lat:37.4487,lng:126.4518,expect:'인천공항1층입국장(T1)'}
+];
 
-let lang="en", sortMode="best", lastPlan=null;
 const $=id=>document.getElementById(id);
-const t=k=>(T[lang]||T.en)[k];
-const won=n=>"₩"+n.toLocaleString("en-GB");
-const gbp=n=>"≈ £"+(n/1850).toFixed(2); // illustrative rate, update before release
+const esc=s=>String(s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split(String.fromCharCode(34)).join('&quot;').split(String.fromCharCode(39)).join('&#39;');
+const nowStr=()=>new Date().toLocaleTimeString('en-GB');
+let lang='en', lastPlan=null, stopList=[], lookupVersion=0;
+let msg=null, lastScan=null, simState=null, simRunning=false;
 
-function initSelects(){
-  $("origin").innerHTML=STOPS.map(s=>`<option value="${s.id}">${s.name} / ${s.ko}</option>`).join("");
-  $("destList").innerHTML=Object.keys(POIS).map(k=>`<option value="${k}">${POIS[k].ko}</option>`).join("");
+function setMsg(k,a){msg={k,a:a||[]};$('gpsMsg').textContent=fmt(t(k),msg.a);}
+function mapLinks(p){const q=encodeURIComponent(p.ko);return `<div class='muted'>${t('map_open')} <a href='https://www.google.com/maps/search/?api=1&query=${q}' target='_blank' rel='noopener'>Google Maps</a> | <a href='https://map.naver.com/v5/search/${q}' target='_blank' rel='noopener'>Naver Map</a> | <a href='https://map.kakao.com/?q=${q}' target='_blank' rel='noopener'>KakaoMap</a></div>`;}
+
+function renderHelp(){
+  $('help').innerHTML=HELP.map(h=>`<div class='card'><b>${esc(t(h.label))}</b><div class='kr'>${esc(h.val?t(h.val):h.tel)}</div><div class='muted'>${esc(t(h.note))}</div>${h.tel?`<a href='tel:${h.tel}'>${t('call')} ${h.tel}</a>`:''}</div>`).join('');
+  $('integrations').innerHTML=INTEG.map(i=>`<div class='card'><b>${esc(t(i.name))}</b> <span class='badge ${i.ready?'g':''}'>${i.ready?t('ready'):t('not_ready')}</span><div class='muted'>${esc(t(i.note))}</div></div>`).join('');
 }
-function nearestStopTo(lat,lng){
-  let best=null,d=1e9;
-  for(const s of STOPS){const dd=(s.lat-lat)**2+(s.lng-lng)**2; if(dd<d){d=dd;best=s;}}
-  return best;
+
+function stopLabel(stop){
+  const name=stop.ko===stop.name?stop.name:stop.ko+' / '+stop.name;
+  const detail=stop.source==='db'?[stop.dist+' m',stop.id]:[];
+  return [name,...detail].join(' · ');
 }
-function renderNearest(stop,source){
-  $("nearest").innerHTML=`<div class="muted">${t("nearest")} (${source})</div><div class="kr">${stop.ko}</div><div>${stop.name}</div>`;
-  $("origin").value=stop.id;
+
+function fillOrigin(selected=stopList[Number($('origin').value)]){
+  const origin=$('origin');
+  origin.replaceChildren(...stopList.map((stop,index)=>new Option(stopLabel(stop),index)));
+  if(selected && stopList.includes(selected)) origin.value=String(stopList.indexOf(selected));
 }
-$("origin").addEventListener("change",()=>{const s=STOPS.find(x=>x.id===$("origin").value);renderNearest(s,"selected");});
-$("gpsBtn").addEventListener("click",()=>{
-  if(!navigator.geolocation){$("gpsMsg").textContent="GPS is not available here. Please pick your stop above.";return;}
+
+async function loadNearby(lat,lng,fromGps,version=++lookupVersion){
+  setMsg('loading_stops');
+  try {
+    const response=await fetch('/api/nearby?'+new URLSearchParams({lat,lng}),{
+      cache:'no-store',signal:AbortSignal.timeout(9000)
+    });
+    if(!response.ok) throw new Error(response.status);
+    const {stops}=await response.json();
+    if(!stops?.length) throw new Error('No stops');
+    if(version!==lookupVersion) return;
+    stopList=stops.map(stop=>({
+      id:stop.id,name:stop.name,ko:stop.name,lat:stop.lat,lng:stop.lng,
+      dist:stop.distance_m,source:'db'
+    }));
+    fillOrigin();
+    setMsg(fromGps?'gps_results':'default_area');
+    clearRoute();
+  } catch {
+    if(version===lookupVersion) setMsg('lookup_failed');
+  }
+}
+$('gpsBtn').addEventListener('click',()=>{
+  const version=++lookupVersion;
+  if(!navigator.geolocation){setMsg('gps_unavail');return;}
+  setMsg('locating');
   navigator.geolocation.getCurrentPosition(
-    p=>{const s=nearestStopTo(p.coords.latitude,p.coords.longitude);renderNearest(s,"GPS");$("gpsMsg").textContent="";},
-    ()=>{$("gpsMsg").textContent="Location was not allowed or is unavailable. Please pick your stop above.";},
+    p=>{if(version===lookupVersion) loadNearby(p.coords.latitude,p.coords.longitude,true,version);},
+    ()=>{if(version===lookupVersion) setMsg('gps_denied');},
     {enableHighAccuracy:true,timeout:8000}
   );
+});
+$('origin').addEventListener('change',()=>{
+  ++lookupVersion;
+  setMsg('origin_selected');
+  clearRoute();
+});
+$('scanToggle').addEventListener('click',()=>{
+  const open=$('scanToggle').getAttribute('aria-expanded')==='true';
+  $('scanToggle').setAttribute('aria-expanded',String(!open));
+  $('scanPanel').classList.toggle('hidden',open);
 });
 
 function findDestKey(text){
   const q=text.trim().toLowerCase();
-  return Object.keys(POIS).find(k=>k.toLowerCase()===q||POIS[k].ko===text.trim()||k.toLowerCase().includes(q)&&q.length>2)||null;
+  return Object.keys(POIS).find(k=>k.toLowerCase()===q||POIS[k].ko===text.trim()||(k.toLowerCase().includes(q)&&q.length>2))||null;
 }
-function planRoute(){
-  const destKey=findDestKey($("dest").value);
-  const originId=$("origin").value;
-  if(!destKey){$("routeSec").classList.remove("hidden");$("options").innerHTML=`<p class="muted">Pick a destination from the list (e.g. Gyeongbokgung, Myeongdong, Gangnam, Hongdae, Itaewon).</p>`;$("poiSec").classList.add("hidden");return;}
-  const key=originId+">"+({Gangnam:"gng"}[destKey]||"");
-  const opts=(ROUTES[key]||ROUTES.default).map(o=>({...o,total:o.fare,minutes:o.legs.reduce((a,l)=>a+l.min,0)}));
-  lastPlan={opts,destKey};
+function clearRoute(){
+  lastPlan=null;
+  $('routeSec').classList.add('hidden');
+  $('poiSec').classList.add('hidden');
+}
+
+function planRoute(event){
+  event.preventDefault();
+  const text=$('dest').value.trim();
+  if(!text){$('dest').focus();return;}
+  const destKey=findDestKey(text);
+  ++lookupVersion;
+  if(msg?.k==='loading_stops'||msg?.k==='locating') setMsg('origin_selected');
+  const origin=stopList[Number($('origin').value)];
+  const destination=destKey?POIS[destKey].ko:text;
+  lastPlan={origin,destination,destKey};
   renderPlan();
-  renderPOI(destKey);
-  $("routeSec").classList.remove("hidden");
+  if(destKey) renderPOI(destKey);
+  $('routeSec').classList.remove('hidden');
+  $('routeTitle').focus();
 }
+
 function renderPlan(){
-  if(!lastPlan)return;
-  let list=[...lastPlan.opts];
-  if(sortMode==="cheap")list.sort((a,b)=>a.fare-b.fare);
-  else if(sortMode==="few")list.sort((a,b)=>a.transfers-b.transfers||a.minutes-b.minutes);
-  else list.sort((a,b)=>a.minutes+a.transfers*5-(b.minutes+b.transfers*5));
-  $("options").innerHTML=list.map((o,i)=>`
-    <div class="opt ${i===0?"best":""}">
-      <div class="badges">
-        ${i===0?`<span class="badge g">${t("best")}</span>`:""}
-        <span class="badge">${t("total")}: ${won(o.fare)} ${gbp(o.fare)}</span>
-        <span class="badge">${t("time")}: ${o.minutes} min</span>
-        <span class="badge">${o.transfers} ${t("transfers")}</span>
-      </div>
-      <b>${o.name}</b>
-      ${o.legs.map(l=>`<div class="step"><div><b>${l.m.toUpperCase()}</b><div>${t("take")} ${l.line}: ${l.from} → ${t("get")} ${l.to}</div><div class="muted">${l.min} min</div></div></div>`).join("")}
-    </div>`).join("");
+  if(!lastPlan) return;
+  const {origin,destination,destKey}=lastPlan;
+  $('routeSummary').textContent=origin.ko+' → '+destination;
+  const google=new URL('https://www.google.com/maps/dir/');
+  google.search=new URLSearchParams({
+    api:'1',origin:origin.lat+','+origin.lng,
+    destination:(destKey?destination+', Seoul':destination+', South Korea'),
+    travelmode:'transit'
+  });
+  const link=document.createElement('a');
+  link.href=google.href;
+  link.target='_blank';
+  link.rel='noopener';
+  link.textContent=t('open_directions');
+  $('options').replaceChildren(link);
 }
 function renderPOI(key){
   const p=POIS[key];
-  $("poiSec").classList.remove("hidden");
-  $("pois").innerHTML=`<div class="card"><div class="kr">${p.ko}</div><div><b>${key}</b></div><p>${p.desc}</p>${mapLinks(p)}<button class="ghost" onclick="speak('${p.ko}')">🔊 ${p.ko}</button></div>`;
+  $('poiSec').classList.remove('hidden');
+  $('pois').innerHTML=`<div class='card'><div class='kr'>${p.ko}</div><div><b>${key}</b></div><p>${t('poi_'+p.id)}</p>${mapLinks(p)}<button class='ghost' id='poiSpeak' style='margin-top:6px'>🔊 ${p.ko}</button></div>`;
+  $('poiSpeak').addEventListener('click',()=>{speak(p.ko,p.id);});
 }
-function speak(text){
+
+// Korean voice uses the device voice or the bundled audio for each phrase.
+let koVoice=null;
+function pickKoVoice(){
+  if(!('speechSynthesis' in window)) return null;
+  const vs=speechSynthesis.getVoices();
+  return vs.find(v=>/^ko(?:[-_]|$)/i.test(v.lang))||vs.find(v=>/korean|한국/i.test(v.name))||null;
+}
+function updateVoiceStatus(){
+  const el=$('voiceStatus');
+  if(!el) return;
+  if(!('speechSynthesis' in window)){ el.textContent=t('voice_none'); return; }
+  el.textContent=koVoice?fmt(t('voice_ok'),[koVoice.name]):t('voice_none');
+}
+function refreshVoice(){ koVoice=pickKoVoice(); updateVoiceStatus(); }
+if('speechSynthesis' in window){
+  speechSynthesis.addEventListener('voiceschanged',refreshVoice);
+  refreshVoice();
+}
+function playBuiltIn(clip){
+  const p=$('player');
+  $('voiceStatus').textContent=t('voice_none');
+  p.onerror=()=>{ $('voiceStatus').textContent=t('voice_fail'); };
+  p.src='/audio/'+clip+'.mp3';
+  p.play().catch(()=>{ $('voiceStatus').textContent=t('voice_fail'); });
+}
+function speak(text,clip){
+  if(!text) return;
+  $('player').pause();
+  if(!('speechSynthesis' in window) || !koVoice){ playBuiltIn(clip); return; }
   try{
-    if(!("speechSynthesis" in window))return;
-    const u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";u.rate=0.9;
-    speechSynthesis.cancel();speechSynthesis.speak(u);
-  }catch(e){}
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='ko-KR'; u.voice=koVoice; u.rate=0.9; u.pitch=1;
+    u.onerror=()=>playBuiltIn(clip);
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    speechSynthesis.resume();
+  }catch(e){ playBuiltIn(clip); }
 }
-$("speakBtn").addEventListener("click",()=>speak(lastPlan?"목적지까지 안내를 시작합니다.":"안녕하세요. 어디로 가시나요?"));
-$("planBtn").addEventListener("click",planRoute);
-$("sortBest").onclick=()=>{sortMode="best";setTabs();renderPlan();};
-$("sortCheap").onclick=()=>{sortMode="cheap";setTabs();renderPlan();};
-$("sortFew").onclick=()=>{sortMode="few";setTabs();renderPlan();};
-function setTabs(){
-  $("sortBest").className=sortMode==="best"?"":"off";
-  $("sortCheap").className=sortMode==="cheap"?"":"off";
-  $("sortFew").className=sortMode==="few"?"":"off";
-}
+$('voiceTest').addEventListener('click',()=>speak('안녕하세요. 음성 테스트입니다.','voice-test'));
+$('tripForm').addEventListener('submit',planRoute);
+$('dest').addEventListener('input',clearRoute);
+$('destList').replaceChildren(...Object.entries(POIS).flatMap(([name,poi])=>[
+  new Option(name,name),new Option(poi.ko,poi.ko)
+]));
+
 function renderPhrases(){
-  $("phrases").innerHTML=PHRASES.map((p,i)=>`
-    <div class="card">
-      <div class="kr">${p.ko}</div>
-      <div class="muted">${p[lang]||p.en}</div>
-      <button class="ghost" style="margin-top:6px" onclick="speak(PHRASES[${i}].ko)">🔊 ${t("speak")}</button>
-    </div>`).join("");
+  $('phrases').innerHTML=PHRASES.map((p,i)=>`
+    <div class='card phrase-card'>
+      <div><div class='kr'>${p.ko}</div><div class='muted'>${p[lang]||p.en}</div></div>
+      <button class='ghost' data-i='${i}' aria-label='${esc(t('speak')+' · '+(p[lang]||p.en))}'>🔊</button>
+    </div>`).join('');
 }
-$("lang").addEventListener("change",e=>{
-  lang=e.target.value;
-  $("sortBest").textContent=t("best");$("sortCheap").textContent=t("cheap");$("sortFew").textContent=t("few");
-  $("planBtn").textContent=t("plan");$("speakBtn").textContent=t("speak");
-  renderPhrases();renderPlan();
-});
+$('phrases').addEventListener('click',e=>{const b=e.target.closest('[data-i]'); if(b){speak(PHRASES[Number(b.dataset.i)].ko,'phrase-'+b.dataset.i);}});
+
+function applyStatic(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.getAttribute('data-i18n'));});
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.getAttribute('data-i18n-ph'));});
+}
+function renderSim(){
+  if(!simState) return;
+  $('simStatus').textContent=fmt(t('sim_progress'),[simState.count,simState.total,simState.pass]);
+}
+function refreshAll(){
+  applyStatic();
+  renderHelp(); renderPhrases(); fillOrigin();
+  if(msg) $('gpsMsg').textContent=fmt(t(msg.k),msg.a);
+  if(lastScan!==null) showScanResult(lastScan,true);
+  renderPlan();
+  if(lastPlan?.destKey) renderPOI(lastPlan.destKey);
+  renderSim();
+  updateVoiceStatus();
+  $('simBtn').disabled=simRunning;
+}
+$('lang').addEventListener('change',e=>{ lang=e.target.value; refreshAll(); });
+
 // ---- OCR: read a station or stop sign to set the current stop ----
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const OCR_SRC="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-const OCR_LANG={kor:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/kor/4.0.0_best_int",eng:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int"};
+const OCR_SRC='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+const OCR_LANG={kor:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/kor/4.0.0_best_int',eng:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_best_int'};
 let ocrLib=null;
 function loadOCR(){
   if(window.Tesseract)return Promise.resolve(window.Tesseract);
-  if(!ocrLib)ocrLib=new Promise((res,rej)=>{const s=document.createElement("script");s.src=OCR_SRC;s.onload=()=>res(window.Tesseract);s.onerror=()=>rej(new Error("ocr-load"));document.head.appendChild(s);});
+  if(!ocrLib)ocrLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src=OCR_SRC;s.onload=()=>res(window.Tesseract);s.onerror=()=>rej(new Error('ocr-load'));document.head.appendChild(s);});
   return ocrLib;
 }
 function fileToCanvas(file){
@@ -322,70 +420,135 @@ function fileToCanvas(file){
     const im=new Image();
     im.onload=()=>{
       const k=Math.min(1,1400/im.naturalWidth);
-      const c=document.createElement("canvas");
-      c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
-      const x=c.getContext("2d");x.filter="grayscale(1) contrast(1.4)";x.drawImage(im,0,0,c.width,c.height);
-      URL.revokeObjectURL(url);res(c);
+      const c=document.createElement('canvas');
+      c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k);
+      const x=c.getContext('2d'); x.filter='grayscale(1) contrast(1.4)'; x.drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); res(c);
     };
-    im.onerror=()=>rej(new Error("image"));
+    im.onerror=()=>rej(new Error('image'));
     im.src=url;
   });
 }
 async function ocrRead(canvas){
   const Tess=await loadOCR();
-  let text="";
-  for(const lang of ["kor","eng"]){
-    const w=await Tess.createWorker(lang,1,{langPath:OCR_LANG[lang]});
+  let text='';
+  for(const l of ['kor','eng']){
+    const w=await Tess.createWorker(l,1,{langPath:OCR_LANG[l]});
     const r=await w.recognize(canvas);
     await w.terminate();
-    text+=" "+r.data.text;
+    text+=' '+r.data.text;
     if(matchStop(text))break;
   }
   return text.trim();
 }
-// Match OCR or typed text to a known stop (Korean or English name)
 function matchStop(text){
-  const n=String(text).toLowerCase().replace(/[\s.\-·,]/g,"");
+  const n=String(text).toLowerCase().split(' ').join('').split('.').join('').split('-').join('').split(',').join('');
+  const pool=stopList.concat(STOPS);
   let best=null,score=0;
-  for(const s of STOPS){
-    const koCore=s.ko.replace("역","");
-    const enCore=s.name.split(" ")[0].toLowerCase();
+  for(const s of pool){
+    const koCore=s.ko.split('역').join('');
+    const enCore=s.name.toLowerCase().replace(/[^a-z0-9]/g,'');
     let sc=0;
     if(n.includes(s.ko))sc=10;
-    else if(n.includes(koCore))sc=8;
-    else if(n.includes(enCore))sc=6;
+    else if(koCore&&n.includes(koCore))sc=8;
+    else if(enCore&&n.includes(enCore))sc=6;
     if(sc>score){score=sc;best=s;}
   }
   return best;
 }
-function showScanResult(text){
+function showScanResult(text,isRefresh){
+  lastScan=text;
   const m=matchStop(text);
-  const shown=esc(text.slice(0,120)||"(no text)");
+  const shown=esc(String(text).slice(0,120)||t('no_text'));
   if(m){
-    renderNearest(m,"sign scan");
-    $("scanResult").innerHTML=`<span class="ok">✓ ${esc(m.ko)} / ${esc(m.name)}</span><div class="muted">Read: “${shown}”</div>`;
+    if(!isRefresh){
+      ++lookupVersion;
+      if(!stopList.includes(m)) stopList.push(m);
+      fillOrigin(m);
+      setMsg('origin_selected');
+      clearRoute();
+    }
+    $('scanResult').innerHTML=`<span class='ok'>✓ ${esc(stopLabel(m))}</span><div class='muted'>${t('read_prefix')} ${shown}</div>`;
   }else{
-    $("scanResult").innerHTML=`<span class="note">No known stop found. Read: “${shown}”. Pick your stop above or type the name.</span>`;
+    $('scanResult').innerHTML=`<span class='note'>${fmt(t('scan_nomatch'),[shown])}</span>`;
   }
 }
 async function scanSign(file){
-  $("scanResult").textContent="Reading the sign…";
+  $('scanResult').textContent=t('scan_reading');
   try{
     const canvas=await fileToCanvas(file);
     const text=await ocrRead(canvas);
     showScanResult(text);
   }catch(e){
-    $("scanResult").innerHTML=`<span class="note">Scanning is not available in this view. Type the station name in the box below.</span>`;
+    lastScan=null;
+    $('scanResult').innerHTML=`<span class='note'>${t('scan_unavail')}</span>`;
   }
 }
-$("scanBtn").addEventListener("click",()=>$("scanFile").click());
-$("scanFile").addEventListener("change",e=>{if(e.target.files&&e.target.files[0])scanSign(e.target.files[0]);});
-$("scanMatch").addEventListener("click",()=>{const v=$("scanText").value.trim();if(v)showScanResult(v);});
+$('scanBtn').addEventListener('click',()=>$('scanFile').click());
+$('scanFile').addEventListener('change',e=>{if(e.target.files&&e.target.files[0])scanSign(e.target.files[0]);});
+$('scanMatch').addEventListener('click',()=>{const v=$('scanText').value.trim();if(v)showScanResult(v);});
 
-renderHelp();
-initSelects();
-renderNearest(STOPS[0],"default");
-renderPhrases();
+// ---- 9. Simulation: real calls to /api/nearby, results shown as they happen ----
+function simLog(line){
+  const d=$('simLog');
+  d.textContent+='['+nowStr()+'] '+line+String.fromCharCode(10);
+  d.scrollTop=d.scrollHeight;
+}
+async function runCase(c){
+  const t0=performance.now();
+  const r=await fetch('/api/nearby?lat='+c.lat+'&lng='+c.lng,{cache:'no-store'});
+  const ms=Math.round(performance.now()-t0);
+  if(!r.ok) return {ok:false,ms,detail:'HTTP '+r.status};
+  const j=await r.json();
+  const hit=j.stops.find(s=>s.name===c.expect);
+  return {ok:!!hit,ms,detail:hit?(c.expect+' at '+hit.distance_m+' m'):('expected stop not found; nearest was '+(j.stops[0]?j.stops[0].name:'none'))};
+}
+function phraseCheck(l){
+  const cards=[...document.querySelectorAll('#phrases .muted')];
+  const countOk=cards.length===PHRASES.length;
+  const textOk=cards.every(e=>e.textContent.trim().length>0);
+  const langOk=cards.length>0&&cards[0].textContent.trim()===(PHRASES[0][l]||PHRASES[0].en);
+  return countOk&&textOk&&langOk;
+}
+async function runSimulation(){
+  if(simRunning)return;
+  simRunning=true;
+  const langs=['en','ja','zh','vi','es'], runs=3, total=langs.length*runs;
+  const original=$('lang').value;
+  $('simLog').textContent='';
+  $('simBar').max=total; $('simBar').value=0;
+  $('simBtn').disabled=true;
+  simState={count:0,total,pass:0};
+  renderSim();
+  for(const l of langs){
+    for(let k=1;k<=runs;k++){
+      $('lang').value=l; $('lang').dispatchEvent(new Event('change'));
+      const phraseOk=phraseCheck(l);
+      simLog(l+' '+k+'/'+runs+': '+(phraseOk?t('sim_phrase_ok'):t('sim_phrase_fail')));
+      const results=[];
+      for(const c of SIM_CASES){
+        try{ results.push(Object.assign({name:c.name},await runCase(c))); }
+        catch(e){ results.push({name:c.name,ok:false,ms:0,detail:e.message}); }
+      }
+      const ok=phraseOk&&results.every(x=>x.ok);
+      simState.count++; if(ok)simState.pass++;
+      results.forEach(x=>simLog('   '+x.name+': '+(x.ok?t('sim_pass'):t('sim_fail'))+' ('+x.ms+' ms) '+x.detail));
+      simLog('   '+t('sim_run')+': '+(ok?t('sim_pass'):t('sim_fail')));
+      $('simBar').value=simState.count;
+      renderSim();
+    }
+  }
+  $('lang').value=original; $('lang').dispatchEvent(new Event('change'));
+  simLog(fmt(t('sim_finished'),[simState.pass,simState.count]));
+  $('simBtn').disabled=false;
+  simRunning=false;
+}
+$('simBtn').addEventListener('click',runSimulation);
+
+// ---- start ----
+stopList=[...STOPS];
+refreshAll();
+loadNearby(37.5547,126.9707,false);
 </script>
 </body>
 </html>
